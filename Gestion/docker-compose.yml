@@ -1,0 +1,17 @@
+# PostgreSQL para desarrollo:  docker compose up -d
+services:
+  postgres:
+    image: postgres:17
+    container_name: gestion-postgres
+    environment:
+      POSTGRES_DB: gestion
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - gestion-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  gestion-pgdata:

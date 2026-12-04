@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Gestion.Api/Gestion.Api.csproj" />
+    <Project Path="src/Gestion.Application/Gestion.Application.csproj" />
+    <Project Path="src/Gestion.Domain/Gestion.Domain.csproj" />
+    <Project Path="src/Gestion.Infrastructure/Gestion.Infrastructure.csproj" />
+  </Folder>
+</Solution>

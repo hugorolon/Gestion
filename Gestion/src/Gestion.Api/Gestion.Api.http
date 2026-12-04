@@ -1,0 +1,124 @@
+# Flujo de prueba completo. En VS Code instala la extensión "REST Client";
+# en Visual Studio / Rider funciona directo. Ejecuta las peticiones en orden.
+
+@base = http://localhost:5225
+
+### 1) Crear el primer usuario (queda como Admin automáticamente)
+POST {{base}}/api/auth/usuarios
+Content-Type: application/json
+
+{
+  "nombreUsuario": "admin",
+  "nombreCompleto": "Administrador",
+  "password": "Admin12345",
+  "rol": "Admin"
+}
+
+### 2) Login → copia el token automáticamente
+# @name login
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{
+  "nombreUsuario": "admin",
+  "password": "Admin12345"
+}
+
+###
+@token = {{login.response.body.$.accessToken}}
+
+### 3) Crear cliente
+POST {{base}}/api/clientes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "razonSocial": "Comercial Ejemplo S.A.",
+  "numeroDocumento": "80012345-6",
+  "email": "compras@ejemplo.com",
+  "telefono": "0981 123 456",
+  "direccion": "Av. Principal 123"
+}
+
+### 4) Crear productos con stock inicial
+POST {{base}}/api/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "codigo": "P001",
+  "descripcion": "Teclado USB",
+  "precioVenta": 100000,
+  "porcentajeIva": 10,
+  "stockInicial": 20,
+  "stockMinimo": 5
+}
+
+###
+POST {{base}}/api/productos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "codigo": "P002",
+  "descripcion": "Mouse inalámbrico",
+  "precioVenta": 50000,
+  "porcentajeIva": 10,
+  "stockInicial": 10,
+  "stockMinimo": 3
+}
+
+### 5) Ingreso de mercadería
+POST {{base}}/api/stock/entradas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "productoId": 1,
+  "cantidad": 15,
+  "motivo": "Compra a proveedor",
+  "referencia": "Factura proveedor 0001-123"
+}
+
+### 6) Emitir factura (descuenta stock)
+POST {{base}}/api/facturas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "clienteId": 1,
+  "observacion": "Venta contado",
+  "lineas": [
+    { "productoId": 1, "cantidad": 2 },
+    { "productoId": 2, "cantidad": 3, "precioUnitario": 45000 }
+  ]
+}
+
+### 7) Intentar vender más de lo que hay → 422
+POST {{base}}/api/facturas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "clienteId": 1,
+  "lineas": [ { "productoId": 2, "cantidad": 999 } ]
+}
+
+### 8) Listar facturas
+GET {{base}}/api/facturas?desde=2026-01-01
+Authorization: Bearer {{token}}
+
+### 9) Anular factura (devuelve el stock)
+POST {{base}}/api/facturas/1/anular
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "motivo": "Error en la carga" }
+
+### 10) Kardex de un producto
+GET {{base}}/api/stock/movimientos?productoId=1
+Authorization: Bearer {{token}}
+
+### 11) Productos bajo stock mínimo
+GET {{base}}/api/productos?soloBajoMinimo=true
+Authorization: Bearer {{token}}
